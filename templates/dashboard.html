@@ -1,0 +1,66 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="dashboard-header mb-4">
+    <h2>IT Operations Dashboard</h2>
+    <p class="text-muted">
+        Monitor and manage your cloud infrastructure.
+    </p>
+</div>
+
+<div class="row g-4">
+
+    <div class="col-md-4">
+        <div class="card dashboard-card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">AWS Infrastructure</h5>
+                <h3 class="text-success">Active</h3>
+                <p class="card-text">
+                    Cloud infrastructure status.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card dashboard-card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Application Status</h5>
+                <h3 class="text-success">Running</h3>
+                <p class="card-text">
+                    Application availability.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card dashboard-card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Deployment Status</h5>
+                <h3 class="text-primary">Ready</h3>
+                <p class="card-text">
+                    Deployment environment.
+                </p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="card mt-4 shadow-sm">
+    <div class="card-body">
+        <h5>Platform Overview</h5>
+        <p>
+            Welcome to CloudOps Platform.
+            This application will gradually integrate
+            cloud monitoring, automation and deployment
+            capabilities.
+        </p>
+    </div>
+</div>
+
+{% endblock %}
+

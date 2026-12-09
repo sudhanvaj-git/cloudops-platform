@@ -1,0 +1,30 @@
+
+body {
+    background-color: #f4f6f9;
+    font-family: Arial, sans-serif;
+}
+
+.dashboard-header {
+    padding: 10px 0;
+}
+
+.dashboard-card {
+    border: none;
+    border-radius: 10px;
+    min-height: 160px;
+    transition: transform 0.2s ease;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-4px);
+}
+
+.card {
+    border-radius: 10px;
+}
+
+footer {
+    color: #6c757d;
+    border-top: 1px solid #dee2e6;
+}
+
