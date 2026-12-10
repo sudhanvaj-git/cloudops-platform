@@ -28,3 +28,45 @@ footer {
     border-top: 1px solid #dee2e6;
 }
 
+
+body {
+    background-color: #f4f6f9;
+    font-family: Arial, sans-serif;
+}
+
+/* Sidebar */
+.sidebar {
+    background-color: #212529;
+    min-height: 100vh;
+    padding: 25px 15px;
+}
+
+.sidebar h5 {
+    color: white;
+    margin-bottom: 20px;
+}
+
+.sidebar .nav-link {
+    color: #adb5bd;
+    padding: 12px;
+}
+
+.sidebar .nav-link:hover,
+.sidebar .nav-link.active {
+    color: white;
+    background-color: #343a40;
+    border-radius: 5px;
+}
+
+/* Dashboard Cards */
+.dashboard-card {
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.dashboard-card h2 {
+    font-weight: bold;
+    margin-top: 15px;
+}
+

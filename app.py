@@ -7,7 +7,7 @@ app = Flask(__name__)
 # Dashboard route
 @app.route("/")
 def home():
-    return render_template("dashboard.html")
+    return render_template("index.html")
 
 
 # Services route
