@@ -1,6 +1,12 @@
 
 from flask import Flask, render_template
 
+from database import (
+    get_db_connection,
+    create_table,
+    insert_sample_data
+)
+
 app = Flask(__name__)
 
 
@@ -21,42 +27,10 @@ def services():
 def about():
     return render_template("about.html")
 
-# About Health
-@app.route("/health")
-def health():
-    return {
-        "status": "healthy",
-        "application": "cloudops-platform"
-    }, 200
 
-# About Task
+# Tasks route - Retrieve records from SQLite
 @app.route("/tasks")
 def tasks():
-    return {
-        "tasks": [],
-        "message": "Tasks endpoint is working"
-    }, 200
-
-if __name__ == "__main__":
-    app.run(debug=True)
-
-
-#Database
-
-from database import get_db_connection, create_table
-
-create_table()
-insert_sample_data()
-
-from database import (
-    get_db_connection,
-    create_table,
-    insert_sample_data
-)
-
-@app.route("/tasks")
-def tasks():
-
     conn = get_db_connection()
 
     records = conn.execute(
@@ -71,24 +45,31 @@ def tasks():
     )
 
 
+# Application and database health check
 @app.route("/health")
 def health():
-
     try:
         conn = get_db_connection()
-
         conn.execute("SELECT 1")
-
         conn.close()
 
         return {
             "status": "healthy",
+            "application": "cloudops-platform",
             "database": "connected"
         }, 200
 
     except Exception as e:
-
         return {
             "status": "unhealthy",
             "error": str(e)
         }, 500
+
+
+if __name__ == "__main__":
+
+    create_table()
+    insert_sample_data()
+
+    app.run(debug=True)
+
