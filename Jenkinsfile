@@ -5,32 +5,48 @@ pipeline {
 
         stage('Checkout') {
             steps {
-                echo 'Source code checkout completed'
+                echo 'Checking out CloudOps Platform'
+                checkout scm
             }
         }
 
-        stage('Verify Source Code') {
+        stage('Build') {
             steps {
-                sh 'pwd'
-                sh 'ls -la'
-                sh 'git log -1 --oneline'
+                echo 'Installing Python dependencies'
+
+                sh '''
+                    python3 -m venv .venv
+                    .venv/bin/pip install -r requirements.txt
+                    .venv/bin/pip install -r requirements-dev.txt
+                '''
             }
         }
 
-        stage('Build Status') {
+        stage('Automated Testing') {
             steps {
-                echo 'CloudOps Platform pipeline executed successfully'
+                echo 'Running application tests'
+
+                sh '''
+                    mkdir -p reports
+                    .venv/bin/python -m pytest \
+                    -v --junitxml=reports/pytest-results.xml
+                '''
             }
         }
     }
 
     post {
+        always {
+            junit allowEmptyResults: true,
+                  testResults: 'reports/pytest-results.xml'
+        }
+
         success {
-            echo 'Pipeline completed successfully!'
+            echo 'CloudOps Platform pipeline completed successfully!'
         }
 
         failure {
-            echo 'Pipeline execution failed!'
+            echo 'CloudOps Platform pipeline failed!'
         }
     }
 }
