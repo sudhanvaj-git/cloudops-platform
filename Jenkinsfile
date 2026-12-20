@@ -5,48 +5,38 @@ pipeline {
 
         stage('Checkout') {
             steps {
-                echo 'Checking out CloudOps Platform'
                 checkout scm
             }
         }
 
-        stage('Build') {
+        stage('Install Dependencies') {
             steps {
-                echo 'Installing Python dependencies'
-
                 sh '''
-                    python3 -m venv .venv
-                    .venv/bin/pip install -r requirements.txt
-                    .venv/bin/pip install -r requirements-dev.txt
+                    python3 -m pip install -r requirements.txt
                 '''
             }
         }
 
-        stage('Automated Testing') {
+        stage('Run Tests') {
             steps {
-                echo 'Running application tests'
+                sh 'python3 -m pytest'
+            }
+        }
 
+        stage('Docker Build') {
+            steps {
                 sh '''
-                    mkdir -p reports
-                    .venv/bin/python -m pytest \
-                    -v --junitxml=reports/pytest-results.xml
+                    docker build -t cloudops-platform:day14 .
                 '''
             }
         }
-    }
 
-    post {
-        always {
-            junit allowEmptyResults: true,
-                  testResults: 'reports/pytest-results.xml'
-        }
-
-        success {
-            echo 'CloudOps Platform pipeline completed successfully!'
-        }
-
-        failure {
-            echo 'CloudOps Platform pipeline failed!'
+        stage('Verify Docker Image') {
+            steps {
+                sh '''
+                    docker images cloudops-platform
+                '''
+            }
         }
     }
 }
