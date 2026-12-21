@@ -29,7 +29,7 @@ pipeline {
             }
         }
 
-        stage{
+        stage('Run vulnerability'){
             steps{
                 sh '''
                     trivy fs --scanners vuln --scanners vuln .
