@@ -4,7 +4,7 @@ USER root
 
 # Install Docker CLI and required utilities
 RUN apt-get update && \
-    apt-get install -y docker.io wget gnupg && \
+    apt-get install -y docker.io wget gnupg python3-venv && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
