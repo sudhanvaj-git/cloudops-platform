@@ -45,11 +45,11 @@ pipeline {
             }
         }
 
-        stage('Create Container') {
+        stage('Create Container and list conatiner') {
             steps {
                 sh '''
                     docker run -d --name veera_cont_upd -p 5002:5001 jenkins-docker:1.2
-                    docker ps
+                    docker ps -a
                 '''
             }
         }
