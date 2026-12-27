@@ -1,0 +1,85 @@
+
+pipeline {
+    agent any
+
+    options {
+        timestamps()
+    }
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                echo 'Source code checked out from GitHub'
+            }
+        }
+
+        stage('Validate Kubernetes Manifests') {
+            steps {
+                sh '''
+                    echo "Checking Kubernetes manifests..."
+                    ls -la kubernetes/
+                '''
+            }
+        }
+
+        stage('Connect to Kubernetes') {
+            steps {
+                withCredentials([
+                    file(
+                        credentialsId: 'kubeconfig',
+                        variable: 'KUBECONFIG'
+                    )
+                ]) {
+                    sh '''
+                        kubectl cluster-info
+                        kubectl get nodes
+                    '''
+                }
+            }
+        }
+
+        stage('Deploy to Kubernetes') {
+            steps {
+                withCredentials([
+                    file(
+                        credentialsId: 'kubeconfig',
+                        variable: 'KUBECONFIG'
+                    )
+                ]) {
+                    sh '''
+                        kubectl apply -f kubernetes/
+                    '''
+                }
+            }
+        }
+
+        stage('Verify Deployment') {
+            steps {
+                withCredentials([
+                    file(
+                        credentialsId: 'kubeconfig',
+                        variable: 'KUBECONFIG'
+                    )
+                ]) {
+                    sh '''
+                        kubectl rollout status deployment/cloudops-deployment --timeout=120s
+                        kubectl get pods
+                        kubectl get deployments
+                    '''
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Application successfully deployed to Kubernetes!'
+        }
+
+        failure {
+            echo 'Kubernetes deployment pipeline failed!'
+        }
+    }
+}
+
