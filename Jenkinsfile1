@@ -37,18 +37,19 @@ pipeline {
             }
         }
 
-        stage('Docker Build') {
+        stage('Docker Image list') {
             steps {
                 sh '''
-                    docker build -t cloudops-platform:day14 .
+                    docker images
                 '''
             }
         }
 
-        stage('Verify Docker Image') {
+        stage('Create Container') {
             steps {
                 sh '''
-                    docker images cloudops-platform
+                    docker run -d --name veera_cont -p 8080:8081 jenkins-docker:1.2
+                    docker ps
                 '''
             }
         }
