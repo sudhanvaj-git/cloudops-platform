@@ -2,70 +2,30 @@
 pipeline {
     agent any
 
-    options {
-        timestamps()
-    }
-
     stages {
 
-        stage('Checkout') {
-            steps {
-                echo 'Source code checked out from GitHub'
-            }
-        }
-
-        stage('Validate Kubernetes Manifests') {
-            steps {
-                sh '''
-                    echo "Checking Kubernetes manifests..."
-                    ls -la kubernetes/
-                '''
-            }
-        }
-
-        stage('Connect to Kubernetes') {
+        stage('Kubernetes Connectivity') {
             steps {
                 withCredentials([
                     file(
-                        credentialsId: 'kubeconfig',
+                        credentialsId: 'kubeconfig-minikube',
                         variable: 'KUBECONFIG'
                     )
                 ]) {
                     sh '''
+                        echo "Checking Kubernetes context..."
+                        kubectl config current-context
+
+                        echo "Checking Kubernetes cluster..."
                         kubectl cluster-info
+
+                        echo "Checking Kubernetes nodes..."
                         kubectl get nodes
-                    '''
-                }
-            }
-        }
 
-        stage('Deploy to Kubernetes') {
-            steps {
-                withCredentials([
-                    file(
-                        credentialsId: 'kubeconfig',
-                        variable: 'KUBECONFIG'
-                    )
-                ]) {
-                    sh '''
-                        kubectl apply -f kubernetes/
-                    '''
-                }
-            }
-        }
+                        echo "Checking Kubernetes pods..."
+                        kubectl get pods -A
 
-        stage('Verify Deployment') {
-            steps {
-                withCredentials([
-                    file(
-                        credentialsId: 'kubeconfig',
-                        variable: 'KUBECONFIG'
-                    )
-                ]) {
-                    sh '''
-                        kubectl rollout status deployment/cloudops-deployment --timeout=120s
-                        kubectl get pods
-                        kubectl get deployments
+                        echo "Kubernetes connectivity successful!"
                     '''
                 }
             }
@@ -74,11 +34,11 @@ pipeline {
 
     post {
         success {
-            echo 'Application successfully deployed to Kubernetes!'
+            echo 'Jenkins successfully connected to Minikube!'
         }
 
         failure {
-            echo 'Kubernetes deployment pipeline failed!'
+            echo 'Kubernetes connectivity failed. Check console output.'
         }
     }
 }
