@@ -45,7 +45,7 @@ pipeline {
             }
         }
 
-        stage('Create Container and list conatiner') {
+        stage('Create Container and list container') {
             steps {
                 sh '''
                     docker run -d --name veera_cont_upd -p 5002:5001 jenkins-docker:1.2
