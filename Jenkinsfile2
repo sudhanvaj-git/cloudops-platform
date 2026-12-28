@@ -1,44 +1,27 @@
-
 pipeline {
     agent any
 
     stages {
-
-        stage('Kubernetes Connectivity') {
+        stage('Kubernetes Authentication Test') {
             steps {
                 withCredentials([
                     file(
-                        credentialsId: 'kubeconfig-minikube',
+                        credentialsId: 'kubeconfig',
                         variable: 'KUBECONFIG'
                     )
                 ]) {
                     sh '''
-                        echo "Checking Kubernetes context..."
+                        echo "Checking Kubernetes API endpoint..."
                         kubectl config current-context
-
-                        echo "Checking Kubernetes cluster..."
-                        kubectl cluster-info
 
                         echo "Checking Kubernetes nodes..."
                         kubectl get nodes
 
                         echo "Checking Kubernetes pods..."
-                        kubectl get pods -A
-
-                        echo "Kubernetes connectivity successful!"
+                        kubectl get pods
                     '''
                 }
             }
-        }
-    }
-
-    post {
-        success {
-            echo 'Jenkins successfully connected to Minikube!'
-        }
-
-        failure {
-            echo 'Kubernetes connectivity failed. Check console output.'
         }
     }
 }
