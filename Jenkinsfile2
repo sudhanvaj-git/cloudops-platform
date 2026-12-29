@@ -1,8 +1,75 @@
 pipeline {
     agent any
 
+    environment {
+        IMAGE_NAME = 'sudhanvaj2026/cloudops-platform'
+    }
+
     stages {
-        stage('Kubernetes Authentication Test') {
+
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Install Dependencies') {
+            steps {
+                sh '''
+                    python3 -m venv .venv
+                    .venv/bin/python -m pip install --upgrade pip
+                    .venv/bin/python -m pip install -r requirements.txt
+                '''
+            }
+        }
+
+        stage('Run Tests') {
+            steps {
+                sh '.venv/bin/python -m pytest'
+            }
+        }
+
+        stage('Trivy Security Scan') {
+            steps {
+                sh 'trivy fs --scanners vuln --skip-dirs .venv .'
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                sh '''
+                    IMAGE="${IMAGE_NAME}:day21-${BUILD_NUMBER}"
+                    docker build -t "$IMAGE" .
+                    docker images "$IMAGE"
+                '''
+            }
+        }
+
+        stage('Push to Docker Hub') {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-credentials',
+                        usernameVariable: 'DOCKERHUB_USER',
+                        passwordVariable: 'DOCKERHUB_TOKEN'
+                    )
+                ]) {
+                    sh '''
+                        IMAGE="${IMAGE_NAME}:day21-${BUILD_NUMBER}"
+
+                        echo "$DOCKERHUB_TOKEN" | docker login \
+                            -u "$DOCKERHUB_USER" \
+                            --password-stdin
+
+                        docker push "$IMAGE"
+
+                        docker logout
+                    '''
+                }
+            }
+        }
+
+        stage('Deploy to Kubernetes') {
             steps {
                 withCredentials([
                     file(
@@ -11,18 +78,42 @@ pipeline {
                     )
                 ]) {
                     sh '''
-                        echo "Checking Kubernetes API endpoint..."
-                        kubectl config current-context
+                        IMAGE="${IMAGE_NAME}:day21-${BUILD_NUMBER}"
 
-                        echo "Checking Kubernetes nodes..."
-                        kubectl get nodes
+                        echo "Deploying image: $IMAGE"
 
-                        echo "Checking Kubernetes pods..."
-                        kubectl get pods
+                        kubectl set image deployment/cloudops-deployment \
+                            cloudops-container="$IMAGE"
+
+                        kubectl rollout status deployment/cloudops-deployment \
+                            --timeout=180s
+                    '''
+                }
+            }
+        }
+
+        stage('Verify Deployment') {
+            steps {
+                withCredentials([
+                    file(
+                        credentialsId: 'kubeconfig',
+                        variable: 'KUBECONFIG'
+                    )
+                ]) {
+                    sh '''
+                        echo "Deployment status:"
+                        kubectl get deployment cloudops-deployment
+
+                        echo "Application pods:"
+                        kubectl get pods -l app=cloudops
+
+                        echo "Deployed image:"
+                        kubectl get deployment cloudops-deployment \
+                            -o jsonpath='{.spec.template.spec.containers[0].image}'
+                        echo
                     '''
                 }
             }
         }
     }
 }
-
