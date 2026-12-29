@@ -1,0 +1,13 @@
+.git
+.gitignore
+.venv
+__pycache__
+.pytest_cache
+*.pyc
+.env
+*.db
+*.tar.gz
+jenkins-backup.tar.gz
+kubernetes/kubeconfig
+kubernetes/~/ 
+~
