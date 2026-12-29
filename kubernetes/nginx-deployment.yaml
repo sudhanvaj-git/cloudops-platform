@@ -16,7 +16,7 @@ spec:
       containers:
         - name: cloudops-container
           image: sudhanvaj2026/cloudops-platform:latest 
-          imagePullPolicy: IfNotPresent 
+          imagePullPolicy: Always 
           ports:
             - containerPort: 5000
 
