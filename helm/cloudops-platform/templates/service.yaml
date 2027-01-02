@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: {{ include "cloudops-platform.fullname" . }}
+  labels:
+    {{- include "cloudops-platform.labels" . | nindent 4 }}
+
+spec:
+  type: {{ .Values.service.type }}
+
+  ports:
+    - port: {{ .Values.service.port }}
+      targetPort: http
+      nodePort: {{ .Values.service.nodePort }}
+      protocol: TCP
+      name: http
+
+  selector:
+    {{- include "cloudops-platform.selectorLabels" . | nindent 4 }}

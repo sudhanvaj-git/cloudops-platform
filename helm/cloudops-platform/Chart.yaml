@@ -1,0 +1,7 @@
+apiVersion: v2
+name: cloudops-platform
+description: Helm Chart for deploying the CloudOps Platform application
+type: application
+
+version: 0.1.0
+appVersion: "1.0.0"
